@@ -42,9 +42,9 @@ func TestEvolutionReportsHookFailuresAndCancellation(t *testing.T) {
 	t.Parallel()
 
 	wantErr := errors.New("cannot migrate")
-	stateEvolution, _ := CompileEvolution([]Migration[string, string]{
+	stateEvolution := succeeded[*Evolution[string, string]](t)(CompileEvolution([]Migration[string, string]{
 		{From: "v1", To: "v2", State: func(string) (string, error) { return "", wantErr }},
-	})
+	}))
 	_, _, err := stateEvolution.Migrate(context.Background(), Snapshot[string]{
 		InstanceID: "one", State: "a", DefinitionVersion: "v1",
 	}, nil, "v2")
@@ -54,7 +54,7 @@ func TestEvolutionReportsHookFailuresAndCancellation(t *testing.T) {
 	}
 
 	call := 0
-	resultEvolution, _ := CompileEvolution([]Migration[string, string]{
+	resultEvolution := succeeded[*Evolution[string, string]](t)(CompileEvolution([]Migration[string, string]{
 		{From: "v1", To: "v2", State: func(value string) (string, error) {
 			call++
 			if call == 2 {
@@ -62,7 +62,7 @@ func TestEvolutionReportsHookFailuresAndCancellation(t *testing.T) {
 			}
 			return value, nil
 		}},
-	})
+	}))
 	_, _, err = resultEvolution.Migrate(context.Background(), Snapshot[string]{
 		InstanceID: "one", State: "a", DefinitionVersion: "v2",
 	}, []HistoryEntry[string, string]{{Result: Result[string, string]{
@@ -72,9 +72,9 @@ func TestEvolutionReportsHookFailuresAndCancellation(t *testing.T) {
 		t.Fatalf("next state migration error = %v", err)
 	}
 
-	eventEvolution, _ := CompileEvolution([]Migration[string, string]{
+	eventEvolution := succeeded[*Evolution[string, string]](t)(CompileEvolution([]Migration[string, string]{
 		{From: "v1", To: "v2", Event: func(string) (string, error) { return "", wantErr }},
-	})
+	}))
 	_, _, err = eventEvolution.Migrate(context.Background(), Snapshot[string]{
 		InstanceID: "one", State: "a", DefinitionVersion: "v2",
 	}, []HistoryEntry[string, string]{{Result: Result[string, string]{
@@ -98,9 +98,9 @@ func TestEvolutionResultRemainingFailurePaths(t *testing.T) {
 	t.Parallel()
 
 	wantErr := errors.New("previous failed")
-	evolution, _ := CompileEvolution([]Migration[string, string]{
+	evolution := succeeded[*Evolution[string, string]](t)(CompileEvolution([]Migration[string, string]{
 		{From: "v1", To: "v2", State: func(string) (string, error) { return "", wantErr }},
-	})
+	}))
 	_, err := evolution.migrateResult(context.Background(), Result[string, string]{
 		DefinitionVersion: "v1", Previous: "a", Next: "b",
 	}, "v2")
@@ -109,7 +109,7 @@ func TestEvolutionResultRemainingFailurePaths(t *testing.T) {
 		t.Fatalf("previous state error = %v", err)
 	}
 
-	identity, _ := CompileEvolution[string, string](nil)
+	identity := succeeded[*Evolution[string, string]](t)(CompileEvolution[string, string](nil))
 	_, err = identity.migrateResult(context.Background(), Result[string, string]{DefinitionVersion: "v1"}, "v2")
 	if !errors.Is(err, ErrMissingMigration) {
 		t.Fatalf("missing result migration = %v", err)
@@ -126,5 +126,17 @@ func TestEvolutionResultRemainingFailurePaths(t *testing.T) {
 	}, []HistoryEntry[string, string]{{Result: Result[string, string]{DefinitionVersion: "v2"}}}, "v2")
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("history loop cancellation = %v", err)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("constructor error = %v", err)
+		}
+		return value
 	}
 }

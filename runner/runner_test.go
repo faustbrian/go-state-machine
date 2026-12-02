@@ -57,7 +57,7 @@ func TestExecuteRejectsReentrantExecution(t *testing.T) {
 
 	var executor *runner.Runner
 	nested := false
-	executor, _ = runner.New(
+	executor = succeeded[*runner.Runner](t)(runner.New(
 		handlerFunc(func(ctx context.Context, _ statemachine.Effect) error {
 			if nested {
 				return nil
@@ -67,7 +67,7 @@ func TestExecuteRejectsReentrantExecution(t *testing.T) {
 			return err
 		}),
 		runner.Options{},
-	)
+	))
 
 	_, err := executor.Execute(context.Background(), []statemachine.Effect{{Kind: "outer"}})
 	if !errors.Is(err, runner.ErrReentrant) {
@@ -78,12 +78,12 @@ func TestExecuteRejectsReentrantExecution(t *testing.T) {
 func TestExecuteContainsHandlerPanic(t *testing.T) {
 	t.Parallel()
 
-	executor, _ := runner.New(
+	executor := succeeded[*runner.Runner](t)(runner.New(
 		handlerFunc(func(context.Context, statemachine.Effect) error {
 			panic("sensitive payload")
 		}),
 		runner.Options{},
-	)
+	))
 
 	_, err := executor.Execute(context.Background(), []statemachine.Effect{{Kind: "panic"}})
 	if !errors.Is(err, runner.ErrHandlerPanic) {
@@ -169,5 +169,17 @@ func TestExecuteRunsAndRecordsEffectsInOrder(t *testing.T) {
 	}
 	if records[0].Outcome != runner.OutcomeSucceeded || !records[0].FinishedAt.Equal(time.Unix(123, 0)) {
 		t.Fatalf("first record = %#v", records[0])
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("constructor error = %v", err)
+		}
+		return value
 	}
 }

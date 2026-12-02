@@ -337,7 +337,7 @@ func (store *Store[S, E]) CompareAndTransition(ctx context.Context, id statemach
 	if err != nil {
 		return statemachine.Instance[S]{}, statemachine.HistoryEntry[S, E]{}, wrapError("begin transition", err)
 	}
-	defer rollback(tx)
+	defer rollback(tx) //nolint:contextcheck // rollback runs on a fresh bounded context by design, so a canceled caller still releases the transaction.
 
 	var nextLock int64
 	err = tx.QueryRow(ctx, fmt.Sprintf(`

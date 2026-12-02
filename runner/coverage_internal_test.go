@@ -43,9 +43,9 @@ func TestRunnerRemainingConstructionAndFailurePaths(t *testing.T) {
 	}
 
 	recorderErr := errors.New("recorder failed")
-	executor, _ = New(internalHandler(func(context.Context, statemachine.Effect) error { return nil }), Options{
+	executor = succeeded[*Runner](t)(New(internalHandler(func(context.Context, statemachine.Effect) error { return nil }), Options{
 		Recorder: internalRecorder(func(context.Context, Record) error { return recorderErr }),
-	})
+	}))
 	_, err = executor.Execute(context.Background(), []statemachine.Effect{{Kind: "record"}})
 	var typedRecorderErr *RecorderError
 	if !errors.As(err, &typedRecorderErr) || !errors.Is(err, recorderErr) || !strings.Contains(err.Error(), "0") {
@@ -58,7 +58,7 @@ func TestRunnerRecordsCancellationBetweenEffects(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	called, clocked, recorded := 0, 0, 0
-	executor, _ := New(internalHandler(func(context.Context, statemachine.Effect) error {
+	executor := succeeded[*Runner](t)(New(internalHandler(func(context.Context, statemachine.Effect) error {
 		called++
 		cancel()
 		return nil
@@ -71,7 +71,7 @@ func TestRunnerRecordsCancellationBetweenEffects(t *testing.T) {
 			recorded++
 			return nil
 		}),
-	})
+	}))
 	records, err := executor.Execute(ctx, []statemachine.Effect{{Kind: "first"}, {Kind: "second"}})
 	if !errors.Is(err, context.Canceled) || called != 1 || len(records) != 1 ||
 		records[0].Outcome != OutcomeSucceeded || clocked != 2 || recorded != 1 {
@@ -83,12 +83,24 @@ func TestRunnerClonesEffectPayloadForHandlerAndRecord(t *testing.T) {
 	t.Parallel()
 
 	effect := statemachine.Effect{Kind: "one", Payload: []byte("original")}
-	executor, _ := New(internalHandler(func(_ context.Context, handled statemachine.Effect) error {
+	executor := succeeded[*Runner](t)(New(internalHandler(func(_ context.Context, handled statemachine.Effect) error {
 		handled.Payload[0] = 'X'
 		return nil
-	}), Options{})
+	}), Options{}))
 	records, err := executor.Execute(context.Background(), []statemachine.Effect{effect})
 	if err != nil || string(effect.Payload) != "original" || string(records[0].Effect.Payload) != "original" {
 		t.Fatalf("effect = %q, record = %q, error = %v", effect.Payload, records[0].Effect.Payload, err)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("constructor error = %v", err)
+		}
+		return value
 	}
 }

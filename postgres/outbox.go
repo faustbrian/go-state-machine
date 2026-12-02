@@ -32,7 +32,7 @@ func (store *Store[S, E]) Claim(ctx context.Context, request outbox.ClaimRequest
 	if err != nil {
 		return nil, wrapError("begin outbox claim", err)
 	}
-	defer rollback(tx)
+	defer rollback(tx) //nolint:contextcheck // rollback runs on a fresh bounded context by design, so a canceled caller still releases the transaction.
 	rows, err := tx.Query(ctx, fmt.Sprintf(`
 SELECT id, instance_id, sequence, effect_index, kind, payload, occurred_at,
        attempts
