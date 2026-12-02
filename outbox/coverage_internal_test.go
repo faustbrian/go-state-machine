@@ -82,7 +82,7 @@ func TestRelayRemainingConstructionAndOperationErrors(t *testing.T) {
 		t.Fatalf("invalid options error = %v", err)
 	}
 	wantErr := errors.New("store failed")
-	relay, _ := NewRelay(relayOptions(&internalStore{claimErr: wantErr}, internalPublisher(func(context.Context, Message) error { return nil })))
+	relay := succeeded[*Relay](t)(NewRelay(relayOptions(&internalStore{claimErr: wantErr}, internalPublisher(func(context.Context, Message) error { return nil }))))
 	_, err := relay.RunOnce(context.Background(), ClaimRequest{})
 	var operationErr *OperationError
 	if !errors.As(err, &operationErr) || !errors.Is(err, wantErr) || operationErr.Operation != "claim" {
@@ -93,7 +93,7 @@ func TestRelayRemainingConstructionAndOperationErrors(t *testing.T) {
 		claims:    []Claim{{Message: Message{ID: "one"}, Token: "token"}},
 		finishErr: wantErr,
 	}
-	relay, _ = NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error { return nil })))
+	relay = succeeded[*Relay](t)(NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error { return nil }))))
 	result, err := relay.RunOnce(context.Background(), ClaimRequest{})
 	if !errors.As(err, &operationErr) || operationErr.MessageID != "one" || result.Claimed != 1 {
 		t.Fatalf("finish result = %#v, error = %v", result, err)
@@ -113,10 +113,10 @@ func TestRelayContainsPublisherPanicAndClonesPayload(t *testing.T) {
 	store := &internalStore{claims: []Claim{{
 		Message: Message{ID: "one", Effect: statemachine.Effect{Payload: payload}}, Token: "token",
 	}}}
-	relay, _ := NewRelay(relayOptions(store, internalPublisher(func(_ context.Context, message Message) error {
+	relay := succeeded[*Relay](t)(NewRelay(relayOptions(store, internalPublisher(func(_ context.Context, message Message) error {
 		message.Effect.Payload[0] = 'X'
 		panic("sensitive value")
-	})))
+	}))))
 	result, err := relay.RunOnce(context.Background(), ClaimRequest{})
 	if err != nil || result.DeadLettered != 1 || store.dead != 1 || string(payload) != "original" {
 		t.Fatalf("result = %#v, dead = %d, payload = %q, error = %v", result, store.dead, payload, err)
@@ -131,10 +131,10 @@ func TestRelayStopsWhenContextCancelsBetweenClaims(t *testing.T) {
 		{Message: Message{ID: "one"}, Token: "one"},
 		{Message: Message{ID: "two"}, Token: "two"},
 	}}
-	relay, _ := NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error {
+	relay := succeeded[*Relay](t)(NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error {
 		cancel()
 		return nil
-	})))
+	}))))
 	result, err := relay.RunOnce(ctx, ClaimRequest{})
 	if !errors.Is(err, context.Canceled) || result.Published != 1 {
 		t.Fatalf("result = %#v, error = %v", result, err)
@@ -150,10 +150,10 @@ func TestRelayRedeliversAfterPublishAcknowledgementFailure(t *testing.T) {
 		finishErr: wantErr,
 	}
 	published := 0
-	relay, _ := NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error {
+	relay := succeeded[*Relay](t)(NewRelay(relayOptions(store, internalPublisher(func(context.Context, Message) error {
 		published++
 		return nil
-	})))
+	}))))
 	if _, err := relay.RunOnce(context.Background(), ClaimRequest{}); !errors.Is(err, wantErr) {
 		t.Fatalf("first delivery error = %v", err)
 	}
@@ -161,5 +161,17 @@ func TestRelayRedeliversAfterPublishAcknowledgementFailure(t *testing.T) {
 	result, err := relay.RunOnce(context.Background(), ClaimRequest{})
 	if err != nil || result.Published != 1 || published != 2 {
 		t.Fatalf("recovery result = %#v, publishes = %d, error = %v", result, published, err)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("constructor error = %v", err)
+		}
+		return value
 	}
 }

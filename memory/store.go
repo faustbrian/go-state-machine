@@ -160,7 +160,7 @@ func (store *Store[S, E]) SaveSnapshot(ctx context.Context, snapshot statemachin
 	expectedState := store.initial[snapshot.InstanceID].State
 	expectedVersion := store.initial[snapshot.InstanceID].DefinitionVersion
 	if snapshot.LockVersion != 0 {
-		entry := store.history[snapshot.InstanceID][snapshot.LockVersion-1]
+		entry := store.history[snapshot.InstanceID][snapshot.LockVersion-1] //nolint:nilaway // a stored instance at lock version n has n history entries, and LockVersion is bounded by the stored instance above.
 		expectedState = entry.Result.Next
 		expectedVersion = entry.Result.DefinitionVersion
 	}
