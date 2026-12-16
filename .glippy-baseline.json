@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "diagram/coverage_internal_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "ef025825e6fc9ba9265a86c27753e75fc36bc65037966712c36494d72b1f82c3",
+      "count": 3
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "diagram/coverage_internal_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "5851a67b05ec8f582f4a8d078a268ab321d1b8e28064ee7c17fd2816ae02a32b",
+      "count": 2
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "examples_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "98357bd74ee97b0d6d3fd7d8dcdbf0387fbb4939f86344aa8fbc14e439c9ea51",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "machine.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "9dce33e323b900971c1cefb3245c4c5dae6064528b0057f7ffd0a382c78cef14",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "postgres/failure_internal_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "58c5baf57163a8d11a5f0285e0f8e718966da833074eeb295e5b7ecc181ef345",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "postgres/outbox.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "6868851de23bbd1bd3f54c15d460e4d628ee77dd8842df77e9eeb10deb62d39c",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "postgres/store.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "59d0106b7bbb165d86746a5a1bfae2b5dd2ff7721d37d82a0b865c6cea3191c0",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "security_error_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "797d9ec9dbfb721571bd90fa3a30729eb67eb7472386f80c58ba36923b0f8fba",
+      "count": 1
+    }
+  ]
+}
