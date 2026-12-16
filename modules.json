@@ -224,7 +224,7 @@
           "github.com/faustbrian/go-state-machine/v2/runner": "Use to execute an inert effect plan explicitly with ordered handling, cancellation, panic containment, and outcome recording.",
           "github.com/faustbrian/go-state-machine/v2/statemachinetest": "Use to verify custom Store and effect-runner implementations against reusable conformance contracts."
         },
-        "lifecycle_status": "planned",
+        "lifecycle_status": "active",
         "maturity": "preview",
         "construction_styles": [
           "builder-compile",
@@ -283,7 +283,7 @@
           "examples": "examples_test.go",
           "faq": "docs/faq.md",
           "changelog": "CHANGELOG.md",
-          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-state-machine",
+          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-state-machine/v2",
           "ecosystem_index": "https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md"
         },
         "known_good_compatibility_sets": [],
