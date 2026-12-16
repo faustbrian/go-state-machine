@@ -283,7 +283,7 @@
           "examples": "examples_test.go",
           "faq": "docs/faq.md",
           "changelog": "CHANGELOG.md",
-          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-state-machine",
+          "pkg_go_dev": "https://pkg.go.dev/github.com/faustbrian/go-state-machine/v2",
           "ecosystem_index": "https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md"
         },
         "known_good_compatibility_sets": [],
