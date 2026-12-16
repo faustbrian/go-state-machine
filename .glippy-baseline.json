@@ -30,6 +30,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "postgres/database.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "4ab7cd6ccf22120077e9c935e2e69bd4f97b3e5b84a77016800da917f92620b9",
+      "count": 1
+    },
+    {
       "rule_id": "nil-flow",
       "path": "postgres/failure_internal_test.go",
       "message_key": "nil-field-access",
@@ -56,6 +63,27 @@
       "message_key": "nil-method-call",
       "source_fingerprint": "797d9ec9dbfb721571bd90fa3a30729eb67eb7472386f80c58ba36923b0f8fba",
       "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "statemachinetest/runner.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "d6f1bcd2d2fd84f34fb39558de59f0160a3498e789374323f370d69d26c2ddef",
+      "count": 3
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "statemachinetest/runner.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "90cbfd9a82940966962103f34ed9eb526754f11773f14f1209ae9df2c893ad7c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "statemachinetest/store.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "801a2333d6b7d249e1f9e11675955b5b3254c2eae629d5dad5ae824fbd0afef4",
+      "count": 3
     }
   ]
 }
