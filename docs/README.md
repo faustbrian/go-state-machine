@@ -33,4 +33,3 @@ the optional packages an application needs.
 ## Additional guides and reference
 
 - [State Machine published-source security disposition](security/release-disposition.md)
-- [Source documentation audit](source-documentation-audit.md)
