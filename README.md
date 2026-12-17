@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/faustbrian/go-state-machine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/faustbrian/go-state-machine/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/badge/CodeQL-required-blue)](https://github.com/faustbrian/go-state-machine/actions/workflows/ci.yml)
-[![Mutation](https://img.shields.io/badge/mutation-selected_assurance-blue)](CONTRIBUTING.md#verification)
 [![Documentation](https://img.shields.io/badge/docs-structural_checks_in_CI-blue)](docs/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-state-machine/v2.svg)](https://pkg.go.dev/github.com/faustbrian/go-state-machine/v2)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-state-machine?sort=semver)](https://github.com/faustbrian/go-state-machine/releases)
@@ -134,23 +133,17 @@ and [troubleshooting](docs/troubleshooting.md). Use [SUPPORT.md](SUPPORT.md) for
 questions and defects, [SECURITY.md](SECURITY.md) for private vulnerability
 reports, and the [changelog](CHANGELOG.md) for user-visible changes.
 
-For ecosystem-wide selection and ownership guidance, see the versioned
-[Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and its [Domain utilities family](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Local verification
 
-All CI gates are exposed through the `Makefile`:
+`scripts/check.sh` runs the same checks as CI:
 
 ```sh
-make check
+scripts/check.sh
 ```
 
-Default `go test ./...` and the focused standalone race regressions do not
-require Docker. Manifest-driven `make check` also provisions PostgreSQL and
-runs tagged integration tests, so it requires a working Docker daemon.
-Direct PostgreSQL integration tests can instead use a disposable database
-selected through `POSTGRES_URL`; see
+Default `go test ./...` does not require Docker. `scripts/check.sh` runs tests
+with the `integration` build tag, so the PostgreSQL tests start a disposable
+container and require a working Docker daemon; see
 [contributor verification guidance](CONTRIBUTING.md#verification).
 
 ## License

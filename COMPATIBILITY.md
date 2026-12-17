@@ -12,9 +12,8 @@ release authority. Actual public-v2 consumer verification and affected owned
 adoption follow publication and remain required for package security closure.
 Until publication, applications must install and import released v1.
 
-`api/baseline.txt` is the byte-preserved released-v1 API record. `api/v2.txt`
-is the active compatibility baseline for the v2 candidate; verification
-must never regenerate the v1 record from v2 source.
+CI checks API compatibility with apidiff against the pull request's base;
+the released v1 API is identified by its release tags.
 
 Before `v1`, minor releases MAY contain reviewed breaking changes, but every
 break MUST be documented with migration guidance. Patch releases MUST remain
