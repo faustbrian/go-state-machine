@@ -29,8 +29,7 @@ the affected stable decision entries, and complete the Specification Decisions
 section of the pull request template. An unresolved interpretation or stale
 source pin is release-blocking; peer behavior cannot silently select policy.
 
-Mutation is optional developer-local or selected scheduled assurance, not a PR
-prerequisite. Investigate viable survivors and add focused regressions for real
+Mutation testing is optional and developer-local, not a PR prerequisite. Investigate viable survivors and add focused regressions for real
 defects; moving a campaign off PRs does not waive a confirmed correctness or
 security defect. Equivalent/invalid mutants retain reviewed narrow dispositions.
 
@@ -41,69 +40,57 @@ that hide a failing package.
 ## Verification
 
 Classify changes under [proportional assurance](AGENTS.md#scope-and-verification).
-The root module collects complete native coverage in explicit evidence mode.
-Failed tests, missing packages and invalid or absent profiles remain errors;
-behavioral risk review replaces universal exact-percentage acceptance.
+Behavioral risk review replaces universal exact-percentage acceptance.
 Cancellation and immutable-preflight guards, security checks and fail-closed
 required results remain intact.
 
 For ordinary source work, `go test ./...` runs deterministic tests, fuzz seeds
-and saved corpus regressions without PostgreSQL or Docker. Use the qualified
-public Golib v2.4.0 verifier declared in `.golib.yaml` for repository checks:
+and saved corpus regressions without PostgreSQL or Docker.
 
-```bash
-make inventory
-make check
-make ci
-```
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
+glippy lint configured in `.glippy.toml`, govulncheck and gosec. `go vet` and
+`go test` use the `integration` build tag, so the PostgreSQL tests start a
+disposable container and require a working Docker daemon. Tool versions are
+pinned in `tools/go.mod`. Run one step with `scripts/check.sh test` (or `vet`,
+`lint`, `vuln`, `gosec`). `API_BASE=<commit> scripts/check.sh api` fails on
+incompatible API changes since that commit; CI runs it against the pull
+request's base. CI also runs `scripts/check-docs.sh` and a short fuzz smoke for
+each fuzz target. Public API, concurrency and persistence changes retain their
+affected compatibility, race or integration checks.
 
-`check` and `ci` use bounded local checks, including the named compiled-machine,
-memory-store and runner race regressions in `.golib.yaml`; they do not run full
-mutation or fuzz campaigns. Documentation changes need relevant structure, links
-and examples, not unrelated runtime work. Public API, concurrency and persistence
-changes retain their affected compatibility, race or integration checks.
-
-The manifest-driven Make checks also provision PostgreSQL and run tagged
-integration tests, requiring Docker. The default Go command above and focused
-standalone race selections do not provision services. For a narrow change,
-select its relevant package tests rather than the complete manifest route.
-
-For active exploration, select one fuzz target and a small budget; long campaigns
-belong in scheduled assurance. Optional local mutation selects one package with
-the qualified verifier. These examples are not all-change requirements:
+For active exploration, select one fuzz target and a small budget:
 
 ```bash
 GOMAXPROCS=2 go test -run '^$' -fuzz '^FuzzSerializedHistory$' -fuzztime=2s -parallel=1 -timeout=2m .
-golib mutation --module . --package .
 ```
 
 For changes to the PostgreSQL persistence or lease contract, run the affected
-integration tests with a working Docker daemon or a disposable database selected
-through `POSTGRES_URL`:
+integration tests with a working Docker daemon:
 
 ```bash
 go test -tags=integration ./postgres
 ```
 
-`make check-full` retains online specification validation and explicit full
-assurance with the original fuzz budgets. Relevant release qualification uses
-`golib release dry-run --module .`. Select these for their material risk or
-release boundary, not every commit. Report unavailable or failed checks honestly;
-a fast local pass is not public-release or hosted-CI qualification.
-CI/configuration-only changes do not require a module release.
+`scripts/check-benchmarks.sh` runs the benchmarks with their enforced ceilings.
+Report unavailable or failed checks honestly; a fast local pass is not
+public-release or hosted-CI qualification. CI/configuration-only changes do
+not require a module release.
+
+glippy accepts the existing findings recorded in `.glippy-baseline.json`; new
+findings fail. Fix a finding, or suppress it inline with
+`//glippy:ignore <rule> <reason>`. Regenerate the baseline after fixing
+findings with:
+
+```bash
+GOWORK=off go tool -modfile=tools/go.mod glippy lint --config=.glippy.toml --generate-baseline=.glippy-baseline.json ./...
+```
+
+Secret scanning runs gitleaks with `.gitleaks.toml`. Reviewed false positives
+go in `.gitleaksignore` as exact finding fingerprints.
 
 ## Adding A Module
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New modules
-require an explicit purpose, ownership boundary, dependency review, package
-catalog entry, full quality gates, documentation, changelog, license, security
-policy, compatibility plan, and release dry-run.
-
-## Source Documentation
-
-Install the checksum-pinned public verifier declared in `.golib.yaml`.
-`make source-docs-check` validates objective Go comment, marker, link and
-generated-producer structure; `make check`, `make check-full` and `make ci`
-require it before their existing checks. Shared CI runs the same strict
-contract and includes its result in Required. This is structural enforcement,
-not a substitute for source-truth review or behavioral verification.
+require an explicit purpose, ownership boundary, dependency review, full
+quality gates, documentation, changelog, license, security policy and
+compatibility plan.

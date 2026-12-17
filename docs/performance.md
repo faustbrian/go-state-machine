@@ -32,7 +32,7 @@ contended persistence, and durable PostgreSQL writes.
 Run the repository-owned benchmark gate from a clean checkout:
 
 ```sh
-make -f verification/package.mk benchmark
+scripts/check-benchmarks.sh
 ```
 
 The PostgreSQL benchmark requires Docker. The enforced latency ceilings live in
